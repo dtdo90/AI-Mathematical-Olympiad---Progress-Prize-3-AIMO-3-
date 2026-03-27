@@ -1,0 +1,95 @@
+seed: 42
+num_prompts_per_step: 4
+num_generations_per_prompt: 4
+max_rollout_turns: 8
+max_steps: 100
+val_period: 10
+val_batch_size: 32
+val_at_start: true
+kl_coef: 0.01
+clip_ratio: 0.2
+log_dir: logs/custom_grpo
+checkpoint_dir: results/custom_grpo
+print_initial_prompt: false
+print_debug_rollouts: false
+debug_stop_after_first_tool_call: false
+
+dataset:
+  name: ycchen/Crystal-Math-Preview
+  config_name: rewritten
+  split: train
+  problem_key: problem
+  answer_key: answer
+  validation_fraction: 0.05
+  max_train_samples: null
+  max_val_samples: 128
+  seed: 42
+  total_code_executions: 4
+  take_modulo: 99999
+  debug_local_samples_file: null
+
+prompt:
+  prompt_config: aimo3_tir_prompt.yaml
+  examples_type: tool_first
+
+policy:
+  model_name: nvidia/OpenMath-Nemotron-14B
+  device: cuda:0
+  dtype: bfloat16
+  max_input_seq_length: 2048
+  max_total_sequence_length: 6144
+  train_batch_size: 16
+  micro_batch_size: 1
+  lr: 1.0e-6
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  lora:
+    enabled: true
+    r: 64
+    lora_alpha: 64
+    lora_dropout: 0.05
+    bias: none
+    task_type: CAUSAL_LM
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+      - gate_proj
+      - up_proj
+      - down_proj
+
+generation:
+  backend: hf_local
+  host: 127.0.0.1
+  port: 8010
+  cuda_visible_devices: null
+  startup_timeout: 300
+  max_new_tokens: 3072
+  temperature: 0.2
+  top_p: 0.9
+  stop_strings:
+    - </tool_call>
+  gpu_memory_utilization: 0.45
+  max_model_len: 4096
+  dtype: bfloat16
+  enable_lora: true
+  max_lora_rank: 32
+  max_loras: 1
+  trust_remote_code: true
+  enforce_eager: false
+  stream_to_stdout: false
+
+sandbox:
+  host: 127.0.0.1
+  port: 6000
+  launch_local_sandbox: true
+  code_execution_timeout: 5.0
+  max_code_executions: 4
+  max_code_output_characters: 400
+  code_begin: <tool_call>
+  code_end: </tool_call>
+  code_output_begin: "\n```output\n"
+  code_output_end: "```\n"
+  code_output_format: qwen
+  add_remaining_code_executions: true

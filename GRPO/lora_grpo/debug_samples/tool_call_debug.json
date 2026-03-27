@@ -1,0 +1,7 @@
+[
+  {
+    "problem": "Let a_0 = 12345, and for each n >= 0 define a_{n+1} = a_n^2 + 3 a_n + 7 \\pmod{99999}. Compute a_{50}.",
+    "answer": "90302",
+    "total_code_executions": 4
+  }
+]

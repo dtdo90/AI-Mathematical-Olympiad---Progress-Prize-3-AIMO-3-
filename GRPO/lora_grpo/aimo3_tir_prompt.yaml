@@ -1,0 +1,62 @@
+few_shot_examples:
+  prefix: "Here are some examples of problems and solutions you can refer to.\n\n"
+  template: "Problem:\n{problem}\n\nSolution:\n{solution}\n\n\n\n\n\n"
+  suffix: "Here is the problem you need to solve:\n"
+  sets:
+    tool_first:
+      - problem: |-
+          Let a_0 = 2, and for each n >= 0 define a_{n+1} = a_n^2 + 1 \pmod{1000}. Compute a_{12}.
+        solution: |-
+          This is an explicit recurrence, so use Python immediately.
+          <tool_call>
+          a = 2
+          for _ in range(12):
+              a = (a * a + 1) % 1000
+          print(a)
+          </tool_call>
+          ```output
+          802
+          ```
+          The computation is complete. \boxed{802}
+      - problem: |-
+          How many ordered triples of integers (a, b, c) with 1 <= a, b, c <= 20 satisfy a^2 + b^2 = c^2?
+        solution: |-
+          This is a finite search problem, so use Python immediately instead of expanding cases by hand.
+          <tool_call>
+          count = 0
+          for a in range(1, 21):
+              for b in range(1, 21):
+                  for c in range(1, 21):
+                      if a * a + b * b == c * c:
+                          count += 1
+          print(count)
+          </tool_call>
+          ```output
+          12
+          ```
+          The count is determined. \boxed{12}
+      - problem: |-
+          Compute the remainder when
+          1^2 + 2^2 + 3^2 + \cdots + 200^2
+          is divided by 97.
+        solution: |-
+          This is a direct modular computation, so use Python immediately.
+          <tool_call>
+          total = sum(i * i for i in range(1, 201)) % 97
+          print(total)
+          </tool_call>
+          ```output
+          9
+          ```
+          The remainder is known. \boxed{9}
+
+user: |-
+  Solve the following AIMO 3 math problem.
+  You may perform up to {total_code_executions} Python code calls to assist your reasoning.
+  If the task is computational, recursive, modular, or a finite search, call Python early instead of reasoning for many paragraphs.
+  Keep reasoning concise. Do not restart, recap, or repeat work already established.
+  As soon as the answer is determined, output the final answer and stop.
+  Put the answer inside \boxed{{}} and do not continue writing after the boxed answer.
+  If the final answer is a number larger than 99999, reduce it modulo 99999.
+
+  {examples}{problem}
